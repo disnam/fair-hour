@@ -6,6 +6,7 @@ import { TeamEditor } from './components/TeamEditor';
 import { MeetingEditor } from './components/MeetingEditor';
 import { ShareBar } from './components/ShareBar';
 import { Intro } from './components/Intro';
+import { Why } from './components/Why';
 import { decodeSetup, encodeSetup, readHash, SHARE_KEY } from './lib/share';
 import { sampleSetup } from './lib/sample';
 import { solveFixed, solveRotation } from './lib/solver';
@@ -78,7 +79,14 @@ export default function App() {
             <button type="button" className="btn small" onClick={() => setLinkError(null)}>OK, use the sample</button>
           </div>
         )}
-        <Intro setup={setup} isSample={isSample} onTryOwn={goToTeam} />
+        <Intro
+          setup={setup}
+          before={before}
+          after={after}
+          isSample={isSample}
+          onTryOwn={goToTeam}
+          onSeeExample={() => document.getElementById('example')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        />
         <Ledger
           setup={setup}
           before={before}
@@ -92,9 +100,10 @@ export default function App() {
         <Schedule setup={setup} plan={fair ? after : before} fair={fair} viewAs={viewAs} onEditTeam={goToTeam}
           message={after.impossible || fair ? after.message : before.message}
         />
-        <div className="section-head" ref={teamRef} tabIndex={-1}>
-          <h2>Try it with your own team</h2>
-          <p>Replace the example people with your teammates. Everything above updates straight away.</p>
+        <Why onTryOwn={goToTeam} />
+        <div className="section-head" ref={teamRef} tabIndex={-1} id="setup">
+          <h2>Set up your own team</h2>
+          <p>Replace the example people with yours. The ledger and schedule above update as you go.</p>
         </div>
         <div className="grid2">
           <TeamEditor

@@ -6,7 +6,7 @@ Existing planners find the one best slot. Fair Hour keeps a **ledger** of who ha
 
 ## Using it
 
-1. Open the app. A short intro says what the tool does, and a sample team (Maya in San Francisco, Tom in London, Ayesha in Karachi, Liam in Sydney) and a weekly 60-minute meeting are already loaded. The ledger shows each person's share of the bad hours with the best single fixed time.
+1. Open the app. The top of the page says what the tool does, how to use it in three steps, and shows live numbers from a sample team (Maya in San Francisco, Tom in London, Ayesha in Karachi, Liam in Sydney) and a weekly 60-minute meeting are already loaded. The ledger shows each person's share of the bad hours with the best single fixed time.
 2. Press **Make it fair** (or step 2 in the "Same time every week → Fair Hour's rotation" switch). The bars level out and the schedule shows each meeting in every person's local time, with a plain label such as "11:30 PM, past bedtime".
 3. Use **See it as** to see one person's times and their own share.
 4. Edit the team (2 to 12 people) and the meeting below. City search works offline.
