@@ -15,3 +15,4 @@
 13. Solver refinement: on a tie for the highest running total, compare the next highest (leximax). Fixes a case where the rotation never moved; sample gap now 50 -> 4.5 pts.
 14. Team editor: add, edit and remove people (2 to 12), offline city combobox with keyboard support, working hours, optional hard limits, inline validation.
 15. Meeting editor: length, weekly or fortnightly, weekday, number of meetings, first week, and whose calendar sets the day.
+16. Share and export: copy a link holding the whole setup (with a manual-copy fallback), download an .ics with one event per meeting; checked the file parses and the link rebuilds the same schedule in a fresh page.

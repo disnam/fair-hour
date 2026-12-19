@@ -4,6 +4,7 @@ import { Schedule } from './components/Schedule';
 import { ViewAs } from './components/ViewAs';
 import { TeamEditor } from './components/TeamEditor';
 import { MeetingEditor } from './components/MeetingEditor';
+import { ShareBar } from './components/ShareBar';
 import { decodeSetup, encodeSetup, readHash, SHARE_KEY } from './lib/share';
 import { sampleSetup } from './lib/sample';
 import { solveFixed, solveRotation } from './lib/solver';
@@ -64,6 +65,7 @@ export default function App() {
               <p>One recurring meeting, every time zone, the bad hours shared out evenly.</p>
             </div>
           </div>
+          <ShareBar setup={setup} after={after} onFair={() => setFair(true)} />
         </div>
       </header>
 
