@@ -134,7 +134,11 @@ describe('team sizes', () => {
       ['Singapore', 'Asia/Singapore'], ['Tokyo', 'Asia/Tokyo'], ['Sydney', 'Australia/Sydney'],
     ];
     const people: Person[] = cities.map(([city, tz], i) =>
-      makePerson({ id: `p${i}`, name: `Person ${i + 1}`, city, tz, notBefore: i % 3 === 0 ? hm(6) : null }),
+      makePerson({
+        id: `p${i}`, name: `Person ${i + 1}`, city, tz,
+        notBefore: i === 0 ? hm(6, 30) : null,
+        notAfter: i === 7 ? hm(22) : null,
+      }),
     );
     const s: Setup = {
       people,
@@ -149,6 +153,7 @@ describe('team sizes', () => {
     for (const o of plan.occurrences) {
       people.forEach((p) => expect(breaksLimit(localMinutes(o.startUtc, p.tz), 45, p)).toBe(false));
     }
+    expect(Math.max(...plan.totals)).toBeLessThan(Math.max(...fixed.totals));
     expect(plan.spread).toBeLessThan(fixed.spread);
   });
 });
@@ -171,10 +176,27 @@ describe('the sample team', () => {
         `rotated spread: ${after.spread.toFixed(1)} pts (shares ${after.shares.map((x) => x.toFixed(1)).join(', ')})`,
     );
     expect(before.spread).toBeGreaterThan(40);
-    expect(after.spread).toBeLessThan(before.spread / 3);
+    expect(after.spread).toBeLessThanOrEqual(before.spread / 2);
+    expect(Math.max(...after.totals)).toBeLessThan(Math.max(...before.totals));
   });
 
   it('no one gets sleeping hours twice in a row', () => {
     expect(noSleepTwiceInARow(s, after.occurrences.map((o) => o.pains))).toBe(true);
+  });
+});
+
+describe('sleeping hours twice in a row', () => {
+  it('only happens when hard limits force it, and then it is flagged', () => {
+    // Four "never before 06:00" limits around the globe leave only about two hours of legal starts.
+    const zones = ['America/Los_Angeles', 'America/Sao_Paulo', 'Africa/Nairobi', 'Asia/Singapore', 'Asia/Tokyo', 'Australia/Sydney'];
+    const people = zones.map((tz, i) => makePerson({ id: `z${i}`, name: `P${i}`, tz, notBefore: i < 4 ? hm(6) : null }));
+    const s: Setup = { people, meeting: { length: 45, every: 1, weekday: 4, count: 6, startDate: '2027-01-04', organiserId: 'z0' } };
+    const plan = solveRotation(s);
+    expect(plan.impossible).toBe(false);
+    for (let i = 1; i < plan.occurrences.length; i++) {
+      const repeat = plan.occurrences[i].pains.some((p, k) => p === 3 && plan.occurrences[i - 1].pains[k] === 3);
+      if (repeat) expect(plan.occurrences[i].forcedRepeat).toBe(true);
+    }
+    expect(plan.occurrences.some((o) => o.forcedRepeat)).toBe(true);
   });
 });

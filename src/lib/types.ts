@@ -48,6 +48,8 @@ export type Occurrence = {
   impossible: boolean;
   /** True when the only way to fit the limits gave someone sleeping hours twice running. */
   forcedRepeat: boolean;
+  /** Plain sentence when the slot is impossible. */
+  reason: string | null;
 };
 
 export type Plan = {
