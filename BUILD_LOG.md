@@ -14,3 +14,4 @@
 12. View as: switch to one person to see only their local times, their own share and who takes each bad slot instead.
 13. Solver refinement: on a tie for the highest running total, compare the next highest (leximax). Fixes a case where the rotation never moved; sample gap now 50 -> 4.5 pts.
 14. Team editor: add, edit and remove people (2 to 12), offline city combobox with keyboard support, working hours, optional hard limits, inline validation.
+15. Meeting editor: length, weekly or fortnightly, weekday, number of meetings, first week, and whose calendar sets the day.

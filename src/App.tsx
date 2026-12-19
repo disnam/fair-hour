@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Ledger } from './components/Ledger';
 import { Schedule } from './components/Schedule';
 import { ViewAs } from './components/ViewAs';
+import { TeamEditor } from './components/TeamEditor';
+import { MeetingEditor } from './components/MeetingEditor';
 import { decodeSetup, encodeSetup, readHash, SHARE_KEY } from './lib/share';
 import { sampleSetup } from './lib/sample';
 import { solveFixed, solveRotation } from './lib/solver';
@@ -83,7 +85,23 @@ export default function App() {
         />
         <ViewAs people={setup.people} value={viewAs} onChange={setViewAs} />
         <Schedule setup={setup} plan={fair ? after : before} fair={fair} viewAs={viewAs} onEditTeam={goToTeam} />
-        <div ref={teamRef} tabIndex={-1} />
+        <div className="section-head" ref={teamRef} tabIndex={-1}>
+          <h2>Set up your team</h2>
+          <p>Changes update the ledger and schedule straight away.</p>
+        </div>
+        <div className="grid2">
+          <TeamEditor
+            setup={setup}
+            onChange={setSetup}
+            onReset={() => {
+              if (window.confirm('Replace your team and meeting with the sample team?')) {
+                setSetup(sampleSetup());
+                setFair(false);
+              }
+            }}
+          />
+          <MeetingEditor setup={setup} onChange={setSetup} />
+        </div>
       </main>
     </>
   );
