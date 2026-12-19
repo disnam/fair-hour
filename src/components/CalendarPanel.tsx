@@ -59,10 +59,40 @@ export function CalendarPanel({ setup, after, onAdded }: Props) {
             </button>
           </div>
           <p className="hint small">
-            Google and Outlook add it as a subscribed calendar and can take a few minutes to show the meetings. Changed the
-            team? Add it again: the new link carries the new schedule. Any other app: download the file.
+            Google and Outlook ask you to confirm, then add it as a subscribed calendar. The meetings can take a few minutes
+            to appear. Changed the team? Add it again: the new link carries the new schedule.
             {local && ' Subscribe links only work on the live site, not on this local preview.'}
           </p>
+          <details className="cal-help">
+            <summary>Nothing happened? Add it by hand</summary>
+            <div className="field">
+              <label htmlFor="feed-url">Calendar link</label>
+              <div className="copybox">
+                <input id="feed-url" className="input" readOnly value={links.feed} onFocus={(e) => e.target.select()} />
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(links.feed);
+                      onAdded('Calendar link copied.');
+                    } catch {
+                      (document.getElementById('feed-url') as HTMLInputElement | null)?.select();
+                      onAdded('Press Ctrl+C or Cmd+C to copy the selected link.');
+                    }
+                  }}
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+            <ol>
+              <li><strong>Google Calendar:</strong> on a computer, open Settings, then Add calendar, then From URL. Paste the link and press Add calendar.</li>
+              <li><strong>Outlook:</strong> open Add calendar, then Subscribe from web. Paste the link and press Import.</li>
+              <li><strong>Apple Calendar:</strong> choose File, then New Calendar Subscription, and paste the link.</li>
+              <li><strong>Or import a copy:</strong> press Download .ics file above, then import it (Google: Settings, then Import and export).</li>
+            </ol>
+          </details>
         </>
       )}
     </section>
