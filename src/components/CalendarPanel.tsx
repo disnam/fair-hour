@@ -38,7 +38,18 @@ export function CalendarPanel({ setup, after, onAdded }: Props) {
       ) : (
         <>
           <div className="cal-buttons">
-            <a className="btn cal" href={links.google} target="_blank" rel="noopener noreferrer" onClick={() => opened('Google Calendar')}>
+            <a
+              className="btn cal"
+              href={links.google}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                navigator.clipboard?.writeText(links.feed).then(
+                  () => onAdded('Calendar link copied. In Google, paste it into "URL of calendar" and press Add calendar.'),
+                  () => onAdded('Google opened. Copy the calendar link from "Nothing happened? Add it by hand" below and paste it there.'),
+                );
+              }}
+            >
               <span className="dot g" aria-hidden="true" />Add to Google Calendar
             </a>
             <a className="btn cal" href={links.outlook} target="_blank" rel="noopener noreferrer" onClick={() => opened('Outlook')}>
@@ -62,8 +73,8 @@ export function CalendarPanel({ setup, after, onAdded }: Props) {
             </button>
           </div>
           <p className="hint small">
-            Google and Outlook ask you to confirm, then add it as a subscribed calendar. The meetings can take a few minutes
-            to appear. Changed the team? Add it again: the new link carries the new schedule.
+            Google: the button copies the calendar link and opens Google&rsquo;s &ldquo;From URL&rdquo; page; paste it and press
+            Add calendar. Outlook asks you to confirm. The meetings can take a few minutes to appear. Changed the team? Add it again: the new link carries the new schedule.
             {local && ' Subscribe links only work on the live site, not on this local preview.'}
           </p>
           <details className="cal-help">

@@ -31,3 +31,4 @@
 29. Calendar panel fallback: 'Nothing happened? Add it by hand' with a copyable calendar link and steps for Google, Outlook and Apple. Found the live site returns 401 (Netlify visitor protection), which stops Google fetching the feed.
 30. Verified on the live site once it was public: home page 200, /cal/<code>.ics returns text/calendar with 8 events identical to a local build, bad links get 400, all four subscribe links point at the live feed, share link and team editing work in headless Chromium.
 31. 'Add the meetings one at a time': a pre-filled Google Calendar and Outlook event link per meeting, shown in the visitor's own time, as a fallback that doesn't depend on calendar subscriptions. Live feed checked with Google's user agent, HEAD and the http-to-https redirect: all fine.
+32. Google button now copies the calendar link and opens Google's 'From URL' page (the route the user confirmed works); the one-click ?cid= link silently did nothing.
