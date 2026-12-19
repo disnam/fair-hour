@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { buildIcs } from './ics';
+import { localSlot } from './format';
 import { decodeSetup, encodeSetup } from './share';
 import { solveRotation } from './solver';
 import type { Setup } from './types';
@@ -58,4 +59,33 @@ export function codeFromUrl(url: string): string {
   if (q) return q.replace(/\.ics$/, '');
   const last = u.pathname.split('/').filter(Boolean).pop() ?? '';
   return last.replace(/\.ics$/, '');
+}
+
+export type EventLink = { index: number; startUtc: string; google: string; outlook: string };
+
+/** Pre-filled "new event" links, one per meeting: they work even where calendar subscriptions don't. */
+export function eventLinks(setup: Setup, plan: import('./types').Plan): EventLink[] {
+  const total = plan.occurrences.length;
+  return plan.occurrences
+    .filter((o) => !o.impossible)
+    .map((o) => {
+      const start = DateTime.fromISO(o.startUtc, { zone: 'utc' });
+      const end = DateTime.fromISO(o.endUtc, { zone: 'utc' });
+      const title = `Team meeting (${o.index + 1} of ${total})`;
+      const who = setup.people.map((p, i) => `${p.name} (${p.city}): ${localSlot(o.startUtc, p, o.pains[i], o.date).label}`);
+      const details = ['Rotating time from Fair Hour, so everyone shares the unsociable hours.', '', ...who].join('\n');
+      const g = new URL('https://calendar.google.com/calendar/render');
+      g.searchParams.set('action', 'TEMPLATE');
+      g.searchParams.set('text', title);
+      g.searchParams.set('dates', `${start.toFormat("yyyyMMdd'T'HHmmss'Z'")}/${end.toFormat("yyyyMMdd'T'HHmmss'Z'")}`);
+      g.searchParams.set('details', details);
+      const ol = new URL('https://outlook.live.com/calendar/0/deeplink/compose');
+      ol.searchParams.set('path', '/calendar/action/compose');
+      ol.searchParams.set('rru', 'addevent');
+      ol.searchParams.set('subject', title);
+      ol.searchParams.set('startdt', start.toISO({ suppressMilliseconds: true })!);
+      ol.searchParams.set('enddt', end.toISO({ suppressMilliseconds: true })!);
+      ol.searchParams.set('body', details);
+      return { index: o.index, startUtc: o.startUtc, google: g.toString(), outlook: ol.toString() };
+    });
 }

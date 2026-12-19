@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
-import { calendarLinks } from '../lib/feed';
+import { DateTime } from 'luxon';
+import { calendarLinks, eventLinks } from '../lib/feed';
+import { formatTime12, shortZone } from '../lib/format';
 import { buildIcs } from '../lib/ics';
 import type { Plan, Setup } from '../lib/types';
 
@@ -19,6 +21,7 @@ export function downloadIcs(setup: Setup, after: Plan) {
 
 export function CalendarPanel({ setup, after, onAdded }: Props) {
   const links = useMemo(() => calendarLinks(window.location.origin, setup), [setup]);
+  const events = useMemo(() => eventLinks(setup, after), [setup, after]);
   const placed = after.occurrences.filter((o) => !o.impossible).length;
   const local = /^(localhost|127\.|\[::1\])/.test(window.location.hostname);
   const opened = (app: string) => onAdded(`${app} opened in a new tab. Confirm there to add all ${placed} meetings.`);
@@ -63,6 +66,25 @@ export function CalendarPanel({ setup, after, onAdded }: Props) {
             to appear. Changed the team? Add it again: the new link carries the new schedule.
             {local && ' Subscribe links only work on the live site, not on this local preview.'}
           </p>
+          <details className="cal-help">
+            <summary>Or add the meetings one at a time (works on any device)</summary>
+            <p className="hint small">Each link opens a new event with the date and time filled in. Press Save in your calendar.</p>
+            <ul className="one-by-one">
+              {events.map((e) => {
+                const d = DateTime.fromISO(e.startUtc, { zone: 'utc' }).toLocal();
+                return (
+                  <li key={e.index}>
+                    <span className="when">
+                      <strong>{d.toFormat('ccc d LLL')}</strong> {formatTime12(d)} <span className="abbr">{shortZone(d)}</span>
+                      <small> your time</small>
+                    </span>
+                    <a className="btn small" href={e.google} target="_blank" rel="noopener noreferrer" aria-label={`Add meeting ${e.index + 1} to Google Calendar`}>Google</a>
+                    <a className="btn small" href={e.outlook} target="_blank" rel="noopener noreferrer" aria-label={`Add meeting ${e.index + 1} to Outlook`}>Outlook</a>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
           <details className="cal-help">
             <summary>Nothing happened? Add it by hand</summary>
             <div className="field">

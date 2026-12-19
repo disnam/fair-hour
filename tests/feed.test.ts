@@ -47,3 +47,25 @@ describe('calendar feed for one-click subscribe', () => {
     expect(bad.status).toBe(400);
   });
 });
+
+import { eventLinks } from '../src/lib/feed';
+
+describe('add one meeting at a time', () => {
+  it('Google and Outlook links carry each meeting at its exact UTC time', () => {
+    const plan = solveRotation(s);
+    const links = eventLinks(s, plan);
+    expect(links).toHaveLength(plan.occurrences.length);
+    links.forEach((l, i) => {
+      const o = plan.occurrences[i];
+      const g = new URL(l.google);
+      const start = DateTime.fromISO(o.startUtc, { zone: 'utc' }).toFormat("yyyyMMdd'T'HHmmss'Z'");
+      const end = DateTime.fromISO(o.endUtc, { zone: 'utc' }).toFormat("yyyyMMdd'T'HHmmss'Z'");
+      expect(g.searchParams.get('action')).toBe('TEMPLATE');
+      expect(g.searchParams.get('dates')).toBe(`${start}/${end}`);
+      expect(g.searchParams.get('text')).toMatch(/Team meeting/);
+      const ol = new URL(l.outlook);
+      expect(ol.searchParams.get('startdt')).toBe(DateTime.fromISO(o.startUtc, { zone: 'utc' }).toISO({ suppressMilliseconds: true }));
+      expect(ol.searchParams.get('enddt')).toBe(DateTime.fromISO(o.endUtc, { zone: 'utc' }).toISO({ suppressMilliseconds: true }));
+    });
+  });
+});
