@@ -7,6 +7,7 @@ import { MeetingEditor } from './components/MeetingEditor';
 import { ShareBar } from './components/ShareBar';
 import { Intro } from './components/Intro';
 import { Why } from './components/Why';
+import { CalendarPanel } from './components/CalendarPanel';
 import { decodeSetup, encodeSetup, readHash, SHARE_KEY } from './lib/share';
 import { sampleSetup } from './lib/sample';
 import { solveFixed, solveRotation } from './lib/solver';
@@ -30,6 +31,18 @@ export default function App() {
   const [viewAs, setViewAs] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(first.current.error);
   const teamRef = useRef<HTMLDivElement>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const goToCalendar = () => {
+    setFair(true);
+    // Wait for the fair view to render, since it changes the page height above the panel.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const el = document.getElementById('add-to-calendar');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el?.focus({ preventScroll: true });
+      }),
+    );
+  };
 
   const isSample = useMemo(() => encodeSetup(setup) === encodeSetup(sampleSetup(setup.meeting.startDate)), [setup]);
   const before = useMemo(() => solveFixed(setup), [setup]);
@@ -68,7 +81,7 @@ export default function App() {
               <p>Fair meeting times for teams across time zones</p>
             </div>
           </div>
-          <ShareBar setup={setup} after={after} onFair={() => setFair(true)} />
+          <ShareBar setup={setup} after={after} onAddToCalendar={goToCalendar} toast={toast} setToast={setToast} />
         </div>
       </header>
 
@@ -100,6 +113,7 @@ export default function App() {
         <Schedule setup={setup} plan={fair ? after : before} fair={fair} viewAs={viewAs} onEditTeam={goToTeam}
           message={after.impossible || fair ? after.message : before.message}
         />
+        <CalendarPanel setup={setup} after={after} onAdded={(m) => { setFair(true); setToast(m); }} />
         <Why onTryOwn={goToTeam} />
         <div className="section-head" ref={teamRef} tabIndex={-1} id="setup">
           <h2>Set up your own team</h2>

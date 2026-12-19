@@ -26,3 +26,4 @@
 24. 'How it works' in three steps and a 'Why teams use Fair Hour' section (fairness record, limits kept, clock changes handled, ready to send) with who it is for.
 25. Tests first for one-click calendar subscribe: the feed matches the downloaded file, damaged links get a plain 400, Google/Outlook/Apple links point at the feed, the Netlify function serves it.
 26. Netlify function serving /cal/<share code>.ics as a subscribable calendar (nothing stored; the link is the schedule), with a rewrite in netlify.toml; bundled with esbuild and run in Node to confirm both URL forms.
+27. 'Add to calendar' panel: one-click subscribe for Google Calendar, Outlook.com, Outlook for work and Apple Calendar, plus the .ics download; header button jumps to it; landing copy updated.

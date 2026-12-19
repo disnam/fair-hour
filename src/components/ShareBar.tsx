@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { buildIcs } from '../lib/ics';
 import { shareUrl } from '../lib/share';
 import type { Plan, Setup } from '../lib/types';
 
-type Props = { setup: Setup; after: Plan; onFair: () => void };
+type Props = { setup: Setup; after: Plan; onAddToCalendar: () => void; toast: string | null; setToast: (t: string | null) => void };
 
 const icon = {
   link: (
@@ -20,8 +19,7 @@ const icon = {
   ),
 };
 
-export function ShareBar({ setup, after, onFair }: Props) {
-  const [toast, setToast] = useState<string | null>(null);
+export function ShareBar({ setup, after, onAddToCalendar, toast, setToast }: Props) {
   const [fallback, setFallback] = useState<string | null>(null);
   const boxRef = useRef<HTMLInputElement>(null);
   const placed = after.occurrences.filter((o) => !o.impossible).length;
@@ -30,7 +28,7 @@ export function ShareBar({ setup, after, onFair }: Props) {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 3200);
     return () => clearTimeout(t);
-  }, [toast]);
+  }, [toast, setToast]);
 
   useEffect(() => {
     if (fallback) boxRef.current?.select();
@@ -47,29 +45,14 @@ export function ShareBar({ setup, after, onFair }: Props) {
     }
   };
 
-  const download = () => {
-    const ics = buildIcs(setup, after);
-    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'fair-hour-schedule.ics';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    onFair();
-    setToast(`Calendar file saved with ${placed} separate meeting${placed === 1 ? '' : 's'}. Open it to add them to your calendar.`);
-  };
-
   return (
     <>
       <div className="actions">
         <button type="button" className="btn" onClick={copy}>
           {icon.link} Copy share link
         </button>
-        <button type="button" className="btn" onClick={download} disabled={!placed} title={placed ? undefined : 'No meeting can be placed yet'}>
-          {icon.cal} Download calendar
+        <button type="button" className="btn" onClick={onAddToCalendar} disabled={!placed} title={placed ? undefined : 'No meeting can be placed yet'}>
+          {icon.cal} Add to calendar
         </button>
       </div>
       {fallback && (
