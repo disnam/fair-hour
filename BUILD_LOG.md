@@ -17,3 +17,4 @@
 15. Meeting editor: length, weekly or fortnightly, weekday, number of meetings, first week, and whose calendar sets the day.
 16. Share and export: copy a link holding the whole setup (with a manual-copy fallback), download an .ics with one event per meeting; checked the file parses and the link rebuilds the same schedule in a fresh page.
 17. Speed: time-zone offsets come from IANA rules with a 6-hour block cache and wall-clock times convert without Luxon object churn; worst case (12 people, 52 meetings, 90 min) dropped from about 950 ms to about 260 ms.
+18. States and access: specific clash message when limits make a meeting impossible, 'nobody pays' state, calm colour at a fair share, darker hero button for contrast (4.7:1), phone tweaks for the team list and header buttons.

@@ -67,10 +67,11 @@ button, input, select { font: inherit; color: inherit; }
 .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
 .btn.primary:hover { background: #45392f; }
 .btn.hero {
-  min-height: 60px; padding: 14px 34px; font-size: 1.2rem; background: var(--pain); color: #fff;
+  min-height: 60px; padding: 14px 34px; font-size: 1.2rem; background: #c2502f; color: #fff;
   border: none; box-shadow: 0 6px 18px rgba(224, 104, 75, 0.35);
 }
-.btn.hero:hover { background: #d35a3d; }
+.btn.hero:hover { background: #a9431f; }
+.btn.hero:disabled { background: #8f8178; box-shadow: none; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 
 /* Cards */
@@ -251,3 +252,8 @@ footer p { margin: 4px 0; max-width: 70ch; }
 }
 .hint { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
 .panel > p.hint { margin: 0 0 14px; }
+@media (max-width: 480px) {
+  .person { grid-template-columns: 1fr; }
+  .top .actions { width: 100%; }
+  .top .actions .btn { flex: 1 1 0; padding: 10px 10px; font-size: 0.88rem; }
+}

@@ -86,7 +86,9 @@ export default function App() {
           onMode={setFair}
         />
         <ViewAs people={setup.people} value={viewAs} onChange={setViewAs} />
-        <Schedule setup={setup} plan={fair ? after : before} fair={fair} viewAs={viewAs} onEditTeam={goToTeam} />
+        <Schedule setup={setup} plan={fair ? after : before} fair={fair} viewAs={viewAs} onEditTeam={goToTeam}
+          message={after.impossible || fair ? after.message : before.message}
+        />
         <div className="section-head" ref={teamRef} tabIndex={-1}>
           <h2>Set up your team</h2>
           <p>Changes update the ledger and schedule straight away.</p>

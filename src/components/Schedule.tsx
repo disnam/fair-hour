@@ -2,7 +2,7 @@ import { formatDateShort, localSlot, type LocalSlot } from '../lib/format';
 import { organiserOf } from '../lib/solver';
 import type { Occurrence, Person, Plan, Setup } from '../lib/types';
 
-type Props = { setup: Setup; plan: Plan; fair: boolean; viewAs: string | null; onEditTeam: () => void };
+type Props = { setup: Setup; plan: Plan; fair: boolean; viewAs: string | null; onEditTeam: () => void; message: string | null };
 
 function DayTag({ slot }: { slot: LocalSlot }) {
   if (slot.dayShift === 0) return null;
@@ -33,7 +33,7 @@ function takingIt(o: Occurrence, people: Person[], except: number): string {
   return `${label} ${others.length === 1 ? 'takes' : 'take'} this one.`;
 }
 
-export function Schedule({ setup, plan, fair, viewAs, onEditTeam }: Props) {
+export function Schedule({ setup, plan, fair, viewAs, onEditTeam, message }: Props) {
   const { people, meeting } = setup;
   const me = viewAs ? people.findIndex((p) => p.id === viewAs) : -1;
   const org = organiserOf(setup);
@@ -46,9 +46,9 @@ export function Schedule({ setup, plan, fair, viewAs, onEditTeam }: Props) {
 
   const notices = (
     <>
-      {plan.message && (
+      {message && (
         <div className="notice warn" role="alert">
-          <p>{plan.message}</p>
+          <p>{message}</p>
           <button type="button" className="btn small" onClick={onEditTeam}>Edit hard limits</button>
         </div>
       )}

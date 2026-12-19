@@ -44,9 +44,12 @@ export function Ledger({ setup, before, after, fair, viewAs, onMakeFair, onMode 
 
   let headline: string;
   let sub: string;
-  if (plan.impossible) {
+  if (after.impossible) {
     headline = 'The hard limits leave no time that works for everyone.';
-    sub = plan.message ?? '';
+    sub = after.message ?? '';
+  } else if (plan.impossible) {
+    headline = 'No single fixed time fits everyone\u2019s hard limits.';
+    sub = 'Rotating can still find a time for each meeting. Press \u201cMake it fair\u201d.';
   } else if (nobody) {
     headline = 'Everyone is inside working hours. Nothing to share out.';
     sub = 'This team overlaps well, so every meeting lands in everyone\u2019s working day.';
@@ -95,6 +98,8 @@ export function Ledger({ setup, before, after, fair, viewAs, onMakeFair, onMode 
           )}
         </div>
 
+        {!plan.impossible && (
+        <>
         <ul className="bars" aria-label="Share of the bad hours per person">
           {rows.map(({ p, i }) => {
             const share = plan.shares[i];
@@ -123,6 +128,8 @@ export function Ledger({ setup, before, after, fair, viewAs, onMakeFair, onMode 
           <span><i className="grad" />fine → more than their share</span>
           <span>Early or evening = 1 point · sleeping hours (11 PM–6 AM) = 3 points</span>
         </div>
+        </>
+        )}
 
         <div className="cta">
           {!fair ? (
