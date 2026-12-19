@@ -39,3 +39,57 @@ describe('share link', () => {
     }
   });
 });
+
+import { makePerson, type Setup } from '../src/lib/types';
+import { feedPath } from '../src/lib/feed';
+import { CITIES } from '../src/lib/cities';
+
+describe('short links (calendar apps reject long ones)', () => {
+  const twelve = (): Setup => {
+    const picks = ['San Francisco', 'New York', 'Sao Paulo', 'London', 'Berlin', 'Lagos', 'Nairobi', 'Karachi', 'Mumbai', 'Singapore', 'Tokyo', 'Sydney'];
+    const people = picks.map((name, i) => {
+      const c = CITIES.find((x) => x.city === name)!;
+      return makePerson({ id: `p${i}`, name: `Teammate ${i + 1}`, city: c.city, country: c.country, tz: c.tz, notAfter: i === 3 ? 22 * 60 : null });
+    });
+    return { people, meeting: { length: 90, every: 2, weekday: 5, count: 52, startDate: '2027-03-01', organiserId: 'p0' } };
+  };
+
+  it('a twelve-person calendar link stays well under 330 characters', () => {
+    const url = `https://fair-hour.netlify.app${feedPath(twelve())}`;
+    expect(url.length).toBeLessThan(330);
+  });
+
+  it('the sample team link is much shorter than before', () => {
+    expect(encodeSetup(sampleSetup('2027-01-04')).length).toBeLessThan(120);
+  });
+
+  it('a twelve-person setup round-trips to the same schedule', () => {
+    const s = twelve();
+    const back = decodeSetup(encodeSetup(s));
+    expect(back.ok).toBe(true);
+    if (back.ok) expect(solveRotation(back.setup).occurrences).toEqual(solveRotation(s).occurrences);
+  });
+
+  it('old long links still open', () => {
+    const old =
+      'eyJ2IjoxLCJtIjpbNjAsMSwyLDgsIjIwMjctMDEtMDQiLDBdLCJwIjpbWyJNYXlhIiwiU2FuIEZyYW5jaXNjbyIsIlVuaXRlZCBTdGF0ZXMiLCJBbWVyaWNhL0xvc19BbmdlbGVzIiw1NDAsMTA4MCwtMSwtMV0sWyJUb20iLCJMb25kb24iLCJVbml0ZWQgS2luZ2RvbSIsIkV1cm9wZS9Mb25kb24iLDU0MCwxMDgwLC0xLC0xXSxbIkF5ZXNoYSIsIkthcmFjaGkiLCJQYWtpc3RhbiIsIkFzaWEvS2FyYWNoaSIsNTQwLDEwODAsLTEsLTFdLFsiTGlhbSIsIlN5ZG5leSIsIkF1c3RyYWxpYSIsIkF1c3RyYWxpYS9TeWRuZXkiLDU0MCwxMDgwLC0xLC0xXV19';
+    const r = decodeSetup(old);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.setup.people.map((p) => p.city)).toEqual(['San Francisco', 'London', 'Karachi', 'Sydney']);
+  });
+
+  it('falls back to the long form for anything the short form cannot hold, without losing data', () => {
+    const s = sampleSetup('2027-01-04');
+    s.people[0].workStart = 9 * 60 + 7; // not a 15-minute step
+    s.people[1] = { ...s.people[1], city: 'Atlantis', country: 'Nowhere' }; // not in the bundled list
+    const back = decodeSetup(encodeSetup(s));
+    expect(back.ok && back.setup.people[0].workStart).toBe(9 * 60 + 7);
+    expect(back.ok && back.setup.people[1].city).toBe('Atlantis');
+  });
+
+  it('rejects a damaged short link', () => {
+    const code = encodeSetup(sampleSetup('2027-01-04'));
+    expect(decodeSetup(code.slice(0, 12)).ok).toBe(false);
+    expect(decodeSetup('2' + code.slice(5)).ok).toBe(false);
+  });
+});

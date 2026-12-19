@@ -33,3 +33,4 @@
 31. 'Add the meetings one at a time': a pre-filled Google Calendar and Outlook event link per meeting, shown in the visitor's own time, as a fallback that doesn't depend on calendar subscriptions. Live feed checked with Google's user agent, HEAD and the http-to-https redirect: all fine.
 32. Google button now copies the calendar link and opens Google's 'From URL' page (the route the user confirmed works); the one-click ?cid= link silently did nothing.
 33. One-click Google is back: the user tested three link formats and Google only accepts the plain https feed address (webcal:// silently fails), so the button now uses calendar.google.com/calendar/r?cid=<https feed>.
+34. Tests first for short links: a 12-person calendar link must stay under 330 characters (Google rejected a 532-character one), old links must still open.
