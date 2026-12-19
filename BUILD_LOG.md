@@ -29,3 +29,4 @@
 27. 'Add to calendar' panel: one-click subscribe for Google Calendar, Outlook.com, Outlook for work and Apple Calendar, plus the .ics download; header button jumps to it; landing copy updated.
 28. README and landing copy describe one-click calendar adding and the calendar feed function.
 29. Calendar panel fallback: 'Nothing happened? Add it by hand' with a copyable calendar link and steps for Google, Outlook and Apple. Found the live site returns 401 (Netlify visitor protection), which stops Google fetching the feed.
+30. Verified on the live site once it was public: home page 200, /cal/<code>.ics returns text/calendar with 8 events identical to a local build, bad links get 400, all four subscribe links point at the live feed, share link and team editing work in headless Chromium.
