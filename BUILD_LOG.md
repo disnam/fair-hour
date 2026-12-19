@@ -11,3 +11,4 @@
 9. Design tokens and base layout: warm light background, coral pain accent fading to calm teal, large tabular times.
 10. Ledger hero: one bar per person with share %, fair-share marker, one shared scale so bars level out in a 650 ms transition; 'Make it fair' button and compare toggle.
 11. Schedule: a row per occurrence with every person's local time, zone abbreviation, day tag and a human label; stacked cards under 720 px.
+12. View as: switch to one person to see only their local times, their own share and who takes each bad slot instead.
