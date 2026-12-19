@@ -34,3 +34,4 @@
 32. Google button now copies the calendar link and opens Google's 'From URL' page (the route the user confirmed works); the one-click ?cid= link silently did nothing.
 33. One-click Google is back: the user tested three link formats and Google only accepts the plain https feed address (webcal:// silently fails), so the button now uses calendar.google.com/calendar/r?cid=<https feed>.
 34. Tests first for short links: a 12-person calendar link must stay under 330 characters (Google rejected a 532-character one), old links must still open.
+35. Short links: a compact form (city index into the bundled list, 15-minute steps, checksum) with fallback to the long form; old links still open. Calendar link for the sample team 454 -> 109 characters, five people 532 -> 125.

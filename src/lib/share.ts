@@ -1,4 +1,5 @@
 import { IANAZone } from 'luxon';
+import { CITIES } from './cities';
 import { MAX_PEOPLE, MEETING_LENGTHS, MIN_PEOPLE, type Meeting, type MeetingLength, type Person, type Setup } from './types';
 
 /**
@@ -23,7 +24,7 @@ function fromBase64Url(s: string): Uint8Array {
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
 
-export function encodeSetup(setup: Setup): string {
+function encodeV1(setup: Setup): string {
   const orgIndex = Math.max(0, setup.people.findIndex((p) => p.id === setup.meeting.organiserId));
   const m = setup.meeting;
   const wire: Wire = {
@@ -39,7 +40,7 @@ export type DecodeResult = { ok: true; setup: Setup } | { ok: false; error: stri
 const DAMAGED = 'This share link looks damaged or incomplete, so the sample team is shown instead.';
 const isMinute = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 1440;
 
-export function decodeSetup(code: string): DecodeResult {
+function decodeV1(code: string): DecodeResult {
   let wire: Wire;
   try {
     if (!code) return { ok: false, error: DAMAGED };
@@ -91,4 +92,95 @@ export function shareUrl(setup: Setup, base: string): string {
 export function readHash(hash: string): string | null {
   const m = new RegExp(`[#&]${SHARE_KEY}=([A-Za-z0-9_-]*)`).exec(hash);
   return m ? m[1] : null;
+}
+
+/* ---------- Short form (v2) ----------
+ * Calendar apps reject long subscription links (Google refused a 532-character one), so links are packed:
+ * "2" + base64url of bytes. Cities are an index into the bundled list, times are 15-minute steps.
+ * Anything that doesn't fit (a city not in the list, an odd minute) falls back to the long JSON form.
+ * Layout: [len|every|weekday] [count] [days since 2020 hi] [lo] [organiser] [people]
+ *         per person: [city hi] [lo] [workStart] [workEnd] [notBefore|255] [notAfter|255] [name bytes] [name...]
+ *         then one checksum byte.
+ */
+const EPOCH = Date.UTC(2020, 0, 1);
+const DAY_MS = 86_400_000;
+const NONE = 255;
+const cityIndex = new Map(CITIES.map((c, i) => [`${c.city}|${c.country}|${c.tz}`, i]));
+const enc = new TextEncoder();
+
+function checksum(bytes: number[]): number {
+  return bytes.reduce((a, b, i) => (a + b * (i + 1)) % 251, 7);
+}
+
+function encodeV2(setup: Setup): string | null {
+  const m = setup.meeting;
+  const lenIdx = MEETING_LENGTHS.indexOf(m.length);
+  const [y, mo, d] = m.startDate.split('-').map(Number);
+  const days = Math.round((Date.UTC(y, mo - 1, d) - EPOCH) / DAY_MS);
+  if (lenIdx < 0 || days < 0 || days > 0xffff || m.count < 1 || m.count > 255) return null;
+  const org = Math.max(0, setup.people.findIndex((p) => p.id === m.organiserId));
+  const out: number[] = [lenIdx | ((m.every - 1) << 2) | ((m.weekday - 1) << 3), m.count, days >> 8, days & 0xff, org, setup.people.length];
+  const step = (x: number | null) => (x == null ? NONE : x % 15 === 0 ? x / 15 : -1);
+  for (const p of setup.people) {
+    const ci = cityIndex.get(`${p.city}|${p.country}|${p.tz}`);
+    const t = [step(p.workStart), step(p.workEnd), step(p.notBefore), step(p.notAfter)];
+    const name = enc.encode(p.name);
+    if (ci == null || t.some((x) => x < 0) || name.length > 200) return null;
+    out.push(ci >> 8, ci & 0xff, ...t, name.length, ...name);
+  }
+  out.push(checksum(out));
+  return '2' + toBase64Url(Uint8Array.from(out));
+}
+
+function decodeV2(code: string): DecodeResult {
+  let b: Uint8Array;
+  try {
+    b = fromBase64Url(code.slice(1));
+  } catch {
+    return { ok: false, error: DAMAGED };
+  }
+  const bytes = Array.from(b);
+  if (bytes.length < 7 || checksum(bytes.slice(0, -1)) !== bytes[bytes.length - 1]) return { ok: false, error: DAMAGED };
+  const [head, count, dHi, dLo, org, n] = bytes;
+  const length = MEETING_LENGTHS[head & 3];
+  const every = (((head >> 2) & 1) + 1) as 1 | 2;
+  const weekday = ((head >> 3) & 7) + 1;
+  if (weekday > 7 || count < 1 || count > 52) return { ok: false, error: DAMAGED };
+  if (n < MIN_PEOPLE || n > MAX_PEOPLE) {
+    return { ok: false, error: `A team needs ${MIN_PEOPLE} to ${MAX_PEOPLE} people; this link has ${n}. The sample team is shown instead.` };
+  }
+  const startDate = new Date(EPOCH + ((dHi << 8) | dLo) * DAY_MS).toISOString().slice(0, 10);
+  const people: Person[] = [];
+  let i = 6;
+  const minute = (x: number) => (x === NONE ? null : x <= 96 ? x * 15 : -1);
+  for (let k = 0; k < n; k++) {
+    if (i + 7 > bytes.length - 1) return { ok: false, error: DAMAGED };
+    const ci = (bytes[i] << 8) | bytes[i + 1];
+    const [ws, we, nb, na] = [bytes[i + 2], bytes[i + 3], bytes[i + 4], bytes[i + 5]].map(minute);
+    const nameLen = bytes[i + 6];
+    i += 7;
+    const city = CITIES[ci];
+    if (!city || ws == null || we == null || ws < 0 || we < 0 || (nb ?? 0) < 0 || (na ?? 0) < 0 || i + nameLen > bytes.length - 1) {
+      return { ok: false, error: DAMAGED };
+    }
+    let name: string;
+    try {
+      name = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes.slice(i, i + nameLen)));
+    } catch {
+      return { ok: false, error: DAMAGED };
+    }
+    i += nameLen;
+    people.push({ id: `p${k}`, name: name.slice(0, 40), city: city.city, country: city.country, tz: city.tz, workStart: ws, workEnd: we, notBefore: nb, notAfter: na });
+  }
+  if (i !== bytes.length - 1 || org >= n) return { ok: false, error: DAMAGED };
+  return { ok: true, setup: { people, meeting: { length, every, weekday, count, startDate, organiserId: people[org].id } } };
+}
+
+export function encodeSetup(setup: Setup): string {
+  return encodeV2(setup) ?? encodeV1(setup);
+}
+
+export function decodeSetup(code: string): DecodeResult {
+  if (code.startsWith('2')) return decodeV2(code);
+  return decodeV1(code);
 }
