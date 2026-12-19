@@ -12,19 +12,43 @@ type Wire = {
   p: [string, string, string, string, number, number, number, number][];
 };
 
-function toBase64Url(bytes: Uint8Array): string {
-  let bin = '';
-  bytes.forEach((b) => (bin += String.fromCharCode(b)));
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
 function fromBase64Url(s: string): Uint8Array {
   const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4);
   const bin = atob(b64);
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
 
-function encodeV1(setup: Setup): string {
+/**
+ * Letters and digits only (base62). Google Calendar refuses feed links containing - or _,
+ * so new codes never use base64url. A leading 1 byte keeps any leading zero bytes.
+ */
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+function toBase62(bytes: Uint8Array): string {
+  let n = 1n;
+  for (const b of bytes) n = (n << 8n) | BigInt(b);
+  let out = '';
+  while (n > 0n) {
+    out = B62[Number(n % 62n)] + out;
+    n /= 62n;
+  }
+  return out;
+}
+
+function fromBase62(s: string): Uint8Array {
+  if (!/^[0-9A-Za-z]+$/.test(s)) throw new Error('bad');
+  let n = 0n;
+  for (const c of s) n = n * 62n + BigInt(B62.indexOf(c));
+  const out: number[] = [];
+  while (n > 1n) {
+    out.unshift(Number(n & 0xffn));
+    n >>= 8n;
+  }
+  if (n !== 1n) throw new Error('bad');
+  return Uint8Array.from(out);
+}
+
+function wireJson(setup: Setup): string {
   const orgIndex = Math.max(0, setup.people.findIndex((p) => p.id === setup.meeting.organiserId));
   const m = setup.meeting;
   const wire: Wire = {
@@ -32,7 +56,7 @@ function encodeV1(setup: Setup): string {
     m: [m.length, m.every, m.weekday, m.count, m.startDate, orgIndex],
     p: setup.people.map((p) => [p.name, p.city, p.country, p.tz, p.workStart, p.workEnd, p.notBefore ?? -1, p.notAfter ?? -1]),
   };
-  return toBase64Url(new TextEncoder().encode(JSON.stringify(wire)));
+  return JSON.stringify(wire);
 }
 
 export type DecodeResult = { ok: true; setup: Setup } | { ok: false; error: string };
@@ -41,10 +65,15 @@ const DAMAGED = 'This share link looks damaged or incomplete, so the sample team
 const isMinute = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 1440;
 
 function decodeV1(code: string): DecodeResult {
+  return decodeV1Bytes(() => fromBase64Url(code));
+}
+
+function decodeV1Bytes(read: () => Uint8Array): DecodeResult {
   let wire: Wire;
   try {
-    if (!code) return { ok: false, error: DAMAGED };
-    wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromBase64Url(code)));
+    const bytes = read();
+    if (!bytes.length) return { ok: false, error: DAMAGED };
+    wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch {
     return { ok: false, error: DAMAGED };
   }
@@ -112,7 +141,7 @@ function checksum(bytes: number[]): number {
   return bytes.reduce((a, b, i) => (a + b * (i + 1)) % 251, 7);
 }
 
-function encodeV2(setup: Setup): string | null {
+function packV2(setup: Setup): Uint8Array | null {
   const m = setup.meeting;
   const lenIdx = MEETING_LENGTHS.indexOf(m.length);
   const [y, mo, d] = m.startDate.split('-').map(Number);
@@ -129,13 +158,13 @@ function encodeV2(setup: Setup): string | null {
     out.push(ci >> 8, ci & 0xff, ...t, name.length, ...name);
   }
   out.push(checksum(out));
-  return '2' + toBase64Url(Uint8Array.from(out));
+  return Uint8Array.from(out);
 }
 
-function decodeV2(code: string): DecodeResult {
+function decodeV2(code: string, read: (s: string) => Uint8Array): DecodeResult {
   let b: Uint8Array;
   try {
-    b = fromBase64Url(code.slice(1));
+    b = read(code.slice(1));
   } catch {
     return { ok: false, error: DAMAGED };
   }
@@ -176,11 +205,16 @@ function decodeV2(code: string): DecodeResult {
   return { ok: true, setup: { people, meeting: { length, every, weekday, count, startDate, organiserId: people[org].id } } };
 }
 
+/** Codes: "3…" packed base62, "4…" JSON base62 (fallback); older "2…" packed base64url and "eyJ…" JSON base64url still open. */
 export function encodeSetup(setup: Setup): string {
-  return encodeV2(setup) ?? encodeV1(setup);
+  const packed = packV2(setup);
+  if (packed) return '3' + toBase62(packed);
+  return '4' + toBase62(new TextEncoder().encode(wireJson(setup)));
 }
 
 export function decodeSetup(code: string): DecodeResult {
-  if (code.startsWith('2')) return decodeV2(code);
+  if (code.startsWith('3')) return decodeV2(code, fromBase62);
+  if (code.startsWith('2')) return decodeV2(code, fromBase64Url);
+  if (code.startsWith('4')) return decodeV1Bytes(() => fromBase62(code.slice(1)));
   return decodeV1(code);
 }

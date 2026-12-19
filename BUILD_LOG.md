@@ -35,3 +35,5 @@
 33. One-click Google is back: the user tested three link formats and Google only accepts the plain https feed address (webcal:// silently fails), so the button now uses calendar.google.com/calendar/r?cid=<https feed>.
 34. Tests first for short links: a 12-person calendar link must stay under 330 characters (Google rejected a 532-character one), old links must still open.
 35. Short links: a compact form (city index into the bundled list, 15-minute steps, checksum) with fallback to the long form; old links still open. Calendar link for the sample team 454 -> 109 characters, five people 532 -> 125.
+36. Tests first: share codes may contain only letters and digits; earlier short links (with - and _) must still open.
+37. Google still refused a five-person feed; the only working link had no - or _, so codes are now base62 (letters and digits only). Old links still open.
