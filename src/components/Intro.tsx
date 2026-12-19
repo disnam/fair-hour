@@ -45,7 +45,7 @@ export function Intro({ setup, before, after, isSample, onTryOwn, onSeeExample }
         <h2 id="hero-title">Rotate your team&rsquo;s meeting time so nobody always gets the late call.</h2>
         <p className="lead">
           Add your team&rsquo;s cities and one recurring meeting. Fair Hour builds a schedule where the time moves from week
-          to week, so the 6&nbsp;AM starts and 10&nbsp;PM calls are shared out evenly. Then send it as a calendar file.
+          to week, so the 6&nbsp;AM starts and 10&nbsp;PM calls are shared out evenly. Then add it to Google Calendar, Outlook or Apple Calendar in one click.
           Free, no sign-up.
         </p>
         <div className="hero-cta">
@@ -93,8 +93,8 @@ export function Intro({ setup, before, after, isSample, onTryOwn, onSeeExample }
               <span className="lbl">share of the bad hours per person, lowest to highest</span>
             </li>
             <li>
-              <span className="big-num">{placed} events</span>
-              <span className="lbl">in one calendar file for Google Calendar, Outlook or Apple Calendar</span>
+              <span className="big-num">1 click</span>
+              <span className="lbl">adds all {placed} meetings to Google Calendar, Outlook or Apple Calendar. No sign-in.</span>
             </li>
           </ul>
         )}
@@ -116,7 +116,7 @@ export function Intro({ setup, before, after, isSample, onTryOwn, onSeeExample }
           <li>
             <span className="n">3</span>
             <h3>Send the fair schedule</h3>
-            <p>The time rotates so early and late calls take turns. Copy a link for your team or download a calendar file.</p>
+            <p>The time rotates so early and late calls take turns. Add every meeting to Google Calendar, Outlook or Apple Calendar in one click, and send your team the link.</p>
           </li>
         </ol>
       </section>

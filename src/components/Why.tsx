@@ -23,8 +23,8 @@ export function Why({ onTryOwn }: Props) {
           <p>Each meeting is worked out on its real date, so daylight saving changes in March and October don&rsquo;t throw the schedule off.</p>
         </li>
         <li>
-          <h3>Ready to send in minutes</h3>
-          <p>One calendar file works in Google Calendar, Outlook and Apple Calendar. A share link rebuilds the same schedule. No accounts.</p>
+          <h3>Straight into your calendar</h3>
+          <p>One click adds the whole rotation to Google Calendar, Outlook or Apple Calendar. Your team adds it from the same link. No accounts.</p>
         </li>
       </ul>
       <div className="why-who">
