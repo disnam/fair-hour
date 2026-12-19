@@ -158,6 +158,21 @@ describe('team sizes', () => {
   });
 });
 
+describe('ties on the highest running total', () => {
+  it('still rotate the bad slot instead of repeating the cheapest one forever', () => {
+    // With Ayesha limited, the cheapest slot always costs Maya, Tom and Ngozi one point each.
+    // Comparing the next-highest totals on a tie lets Liam and Ayesha take a turn.
+    const s = sampleSetup('2027-01-04');
+    s.people[2].notAfter = hm(22);
+    s.people.push(makePerson({ id: 'ngozi', name: 'Ngozi', city: 'Lagos', tz: 'Africa/Lagos' }));
+    const plan = solveRotation(s);
+    const fixed = solveFixed(s);
+    expect(fixed.spread).toBeGreaterThan(30);
+    expect(plan.spread).toBeLessThan(fixed.spread / 3);
+    expect(plan.totals.every((t) => t > 0)).toBe(true);
+  });
+});
+
 describe('the sample team', () => {
   const s = sampleSetup('2027-01-04');
   const before = solveFixed(s);
@@ -176,7 +191,7 @@ describe('the sample team', () => {
         `rotated spread: ${after.spread.toFixed(1)} pts (shares ${after.shares.map((x) => x.toFixed(1)).join(', ')})`,
     );
     expect(before.spread).toBeGreaterThan(40);
-    expect(after.spread).toBeLessThanOrEqual(before.spread / 2);
+    expect(after.spread).toBeLessThan(before.spread / 4);
     expect(Math.max(...after.totals)).toBeLessThan(Math.max(...before.totals));
   });
 

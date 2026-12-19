@@ -108,8 +108,8 @@ function impossibleOccurrence(index: number, date: string, n: number, reason: st
 }
 
 /**
- * Rotation: for each occurrence in order, choose the start that keeps the highest running total lowest;
- * ties go to the lowest total pain, then to not giving the same person the worst slot twice running.
+ * Rotation: for each occurrence in order, choose the start that keeps the highest running total lowest
+ * (then the second highest, and so on); ties go to the lowest total pain, then to not giving the same person the worst slot twice running.
  * A slot that puts someone in sleeping hours twice in a row is used only when nothing else fits the limits.
  */
 export function solveRotation(setup: Setup): Plan {
@@ -143,12 +143,20 @@ export function solveRotation(setup: Setup): Plan {
         c,
         worst,
         max: Math.max(...after),
+        desc: [...after].sort((a, b) => b - a),
         sum: c.pains.reduce((a: number, b) => a + b, 0),
         repeat: worst.filter((i) => prevWorst.includes(i)).length,
         squares: after.reduce((a, b) => a + b * b, 0),
       };
     });
-    scored.sort((a, b) => a.max - b.max || a.sum - b.sum || a.repeat - b.repeat || a.squares - b.squares || a.c.local - b.c.local);
+    // Rule 1, applied all the way down: lowest highest total; if that ties, lowest second-highest, and so on.
+    // Without this, a tie on the highest total falls straight to "lowest total pain", which can pick the
+    // same cheap slot forever and never rotate (see the five-person test).
+    const lexi = (a: number[], b: number[]) => {
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+      return 0;
+    };
+    scored.sort((a, b) => a.max - b.max || lexi(a.desc, b.desc) || a.sum - b.sum || a.repeat - b.repeat || a.squares - b.squares || a.c.local - b.c.local);
     const best = scored[0];
     best.c.pains.forEach((p, i) => (totals[i] += p));
     prevWorst = best.worst;

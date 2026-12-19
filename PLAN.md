@@ -44,7 +44,7 @@ type Plan = { occurrences: Occurrence[]; totals: number[]; shares: number[]; spr
 
 ## Logic
 - Pain per person per slot by local time: 0 inside working hours, 1 outside working hours, 3 during sleeping hours 23:00–06:00. Worst band across the meeting minutes wins.
-- Solver: for each occurrence in order, try each half-hour start (48) on that date in the organiser's zone. Drop any start that breaks a hard limit. Rank by (1) the highest running total after this slot, (2) total pain of the slot, (3) not giving the same person the worst slot twice in a row. On top of that, a slot that gives someone sleeping hours twice in a row is only used if nothing else is possible.
+- Solver: for each occurrence in order, try each half-hour start (48) on that date in the organiser's zone. Drop any start that breaks a hard limit. Rank by (1) the highest running total after this slot (on a tie, the second highest, and so on: leximax), (2) total pain of the slot, (3) not giving the same person the worst slot twice in a row. On top of that, a slot that gives someone sleeping hours twice in a row is only used if nothing else is possible.
 - If no start is possible, the occurrence is marked impossible, with a plain sentence naming the people whose limits clash.
 - Before: the best single fixed start (organiser's local time), lowest total pain over all occurrences.
 
