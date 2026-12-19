@@ -1,6 +1,6 @@
 import { shareColor } from '../lib/color';
 import { formatTime12 } from '../lib/format';
-import { names, pct, personStats, pts } from '../lib/stats';
+import { names, pct, personStats } from '../lib/stats';
 import { organiserOf } from '../lib/solver';
 import type { Plan, Setup } from '../lib/types';
 import { DateTime } from 'luxon';
@@ -23,6 +23,12 @@ function fixedLabel(setup: Setup, before: Plan): string {
   const t = formatTime12(DateTime.fromObject({ hour: Math.floor(before.fixedStart / 60), minute: before.fixedStart % 60 }));
   const day = WEEKDAYS[setup.meeting.weekday - 1];
   return `every ${setup.meeting.every === 2 ? 'other ' : ''}${day} at ${t} ${org.city} time`;
+}
+
+function range(shares: number[]): string {
+  const lo = Math.round(Math.min(...shares));
+  const hi = Math.round(Math.max(...shares));
+  return lo === hi ? `${lo}%` : `${lo}\u2013${hi}%`;
 }
 
 function counts(s: { unsociable: number; sleeping: number; planned: number }): string {
@@ -48,7 +54,7 @@ export function Ledger({ setup, before, after, fair, viewAs, onMakeFair, onMode 
     headline = 'The hard limits leave no time that works for everyone.';
     sub = after.message ?? '';
   } else if (plan.impossible) {
-    headline = 'No single fixed time fits everyone\u2019s hard limits.';
+    headline = 'No single time every week fits everyone\u2019s hard limits.';
     sub = 'Rotating can still find a time for each meeting. Press \u201cMake it fair\u201d.';
   } else if (nobody) {
     headline = 'Everyone is inside working hours. Nothing to share out.';
@@ -60,22 +66,26 @@ export function Ledger({ setup, before, after, fair, viewAs, onMakeFair, onMode 
     headline = fair
       ? `${p.name}, you now carry ${pct(after.shares[me])} of the bad hours. A fair share is ${pct(fairShare)}.`
       : b.unsociable
-        ? `${p.name}, with one fixed time you'd take ${b.unsociable} of ${b.planned} meetings outside your day.`
-        : `${p.name}, a fixed time suits you. Others are taking the bad hours.`;
+        ? `${p.name}, at the same time every week you'd take ${b.unsociable} of ${b.planned} meetings outside your day.`
+        : `${p.name}, the same time every week suits you. Others take the bad hours.`;
     sub = fair
-      ? `Rotating: ${counts(a)}. With one fixed time: ${counts(b)}.`
+      ? `Rotating: ${counts(a)}. Same time every week: ${counts(b)}.`
       : `That is ${pct(before.shares[me])} of the team\u2019s bad hours, where a fair share is ${pct(fairShare)}.`;
   } else if (!fair) {
     const heavy = setup.people.filter((_, i) => before.shares[i] > fairShare + 0.01);
     const heavyShare = heavy.reduce((a, _, k) => a + before.shares[setup.people.indexOf(heavy[k])], 0);
-    headline = `With one fixed time, ${names(heavy.map((p) => p.name))} carr${heavy.length === 1 ? 'ies' : 'y'} ${pct(heavyShare)} of the bad hours.`;
-    sub = `The best single time (${fixedLabel(setup, before)}) keeps landing the late and early calls on the same people.`;
+    const who = names(heavy.map((p) => p.name));
+    headline =
+      heavyShare > 99.5
+        ? `Same time every week: ${who} take${heavy.length === 1 ? 's' : ''} all the bad hours.`
+        : `Same time every week: ${who} take${heavy.length === 1 ? 's' : ''} ${pct(heavyShare)} of the bad hours.`;
+    sub = `Even the best fixed time, ${fixedLabel(setup, before)}, puts the early and late calls on the same people every week.`;
   } else {
     headline =
       after.spread <= 15
-        ? 'Rotated, everyone carries close to a fair share.'
-        : 'Rotated, the bad hours are spread as evenly as the time zones allow.';
-    sub = 'The meeting time moves each week, so the late nights and early starts take turns.';
+        ? 'Rotating the time: everyone takes a turn.'
+        : 'Rotating the time: the bad hours are shared as evenly as the time zones allow.';
+    sub = `Each person now carries ${range(after.shares)} of the bad hours, against ${range(before.shares)} with the same time every week. An equal share is ${pct(fairShare)}.`;
   }
 
   const rows = setup.people.map((p, i) => ({ p, i })).filter(({ i }) => me < 0 || i === me);
@@ -85,22 +95,27 @@ export function Ledger({ setup, before, after, fair, viewAs, onMakeFair, onMode 
       <div className="card ledger">
         <div className="ledger-head">
           <div>
-            <p className="eyebrow">{fair ? 'The ledger \u00b7 fair rotation' : 'The ledger \u00b7 one fixed time'}</p>
+            <div className="stepper" role="group" aria-label="Compare schedules">
+              <button type="button" aria-pressed={!fair} onClick={() => onMode(false)}>1 · Same time<span className="wide"> every week</span></button>
+              <span className="arrow" aria-hidden="true">→</span>
+              <button type="button" aria-pressed={fair} onClick={onMakeFair} disabled={after.impossible}>2 · <span className="wide">Fair Hour&rsquo;s rotation</span><span className="narrow">Rotating</span></button>
+            </div>
             <h2 id="ledger-title" aria-live="polite">{headline}</h2>
             <p className="sub">{sub}</p>
           </div>
           {!plan.impossible && !nobody && me < 0 && (
             <div className="gap-stat">
-              <div className="num">{pts(plan.spread)}</div>
-              <div className="lbl">gap between the most and least</div>
-              {fair && <div className="was">one fixed time: {pts(before.spread)}</div>}
+              <div className="num range">{range(plan.shares)}</div>
+              <div className="lbl">lowest to highest share</div>
+              {fair && <div className="was">same time every week: {range(before.shares)}</div>}
             </div>
           )}
         </div>
 
         {!plan.impossible && (
         <>
-        <ul className="bars" aria-label="Share of the bad hours per person">
+        <p className="bars-title" id="bars-title">Each person&rsquo;s share of the bad hours (meetings outside their working day)</p>
+        <ul className="bars" aria-labelledby="bars-title">
           {rows.map(({ p, i }) => {
             const share = plan.shares[i];
             const st = personStats(plan, i);
@@ -124,9 +139,9 @@ export function Ledger({ setup, before, after, fair, viewAs, onMakeFair, onMode 
           })}
         </ul>
         <div className="legend" aria-hidden="true">
-          <span><i className="dash" />fair share ({pct(fairShare)})</span>
-          <span><i className="grad" />fine → more than their share</span>
-          <span>Early or evening = 1 point · sleeping hours (11 PM–6 AM) = 3 points</span>
+          <span><i className="dash" />an equal share ({pct(fairShare)})</span>
+          <span><i className="grad" />fine → more than an equal share</span>
+          <span>A meeting in sleeping hours (11 PM–6 AM) counts 3×, an early or evening one 1×</span>
         </div>
         </>
         )}
@@ -137,14 +152,14 @@ export function Ledger({ setup, before, after, fair, viewAs, onMakeFair, onMode 
               <button type="button" className="btn hero" onClick={onMakeFair} disabled={after.impossible}>
                 Make it fair
               </button>
-              <p>{after.impossible ? 'Fix the hard limits below first.' : `Rotate the time across ${setup.meeting.count} meetings.`}</p>
+              <p>{after.impossible ? 'Fix the hard limits below first.' : `See what happens when the time moves across the next ${setup.meeting.count} meetings.`}</p>
             </>
           ) : (
             <>
               <button type="button" className="btn" onClick={() => onMode(false)}>
-                Compare with one fixed time
+                Back to the same time every week
               </button>
-              <p>Gap between the most and least: {pts(before.spread)} → {pts(after.spread)}.</p>
+              <p>Shares per person: {range(before.shares)} → {range(after.shares)}.</p>
             </>
           )}
         </div>

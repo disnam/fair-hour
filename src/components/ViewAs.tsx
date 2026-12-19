@@ -5,7 +5,7 @@ type Props = { people: Person[]; value: string | null; onChange: (id: string | n
 export function ViewAs({ people, value, onChange }: Props) {
   return (
     <fieldset className="viewas">
-      <legend>View as</legend>
+      <legend>See it as</legend>
       <div className="chips">
         <label className="chip">
           <input type="radio" name="viewas" checked={value == null} onChange={() => onChange(null)} />

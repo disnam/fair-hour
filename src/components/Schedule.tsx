@@ -39,10 +39,10 @@ export function Schedule({ setup, plan, fair, viewAs, onEditTeam, message }: Pro
   const org = organiserOf(setup);
   const total = plan.occurrences.length;
 
-  const title = fair ? 'The fair schedule' : 'One fixed time';
+  const title = fair ? 'The fair schedule: the time moves each week' : 'The schedule at the same time every week';
   const blurb = fair
-    ? `The time moves so the unsociable hours take turns. Dates follow ${org.name}\u2019s calendar in ${org.city}.`
-    : 'Every meeting at the same time. Press \u201cMake it fair\u201d to rotate it.';
+    ? `Each row is one meeting, shown in every person\u2019s local time. Dates follow ${org.name}\u2019s calendar in ${org.city}.`
+    : 'Each row is one meeting, shown in every person\u2019s local time. Press \u201cMake it fair\u201d above to rotate it.';
 
   const notices = (
     <>
