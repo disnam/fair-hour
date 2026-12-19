@@ -32,8 +32,9 @@ describe('calendar feed for one-click subscribe', () => {
     expect(feedPath(s)).toBe(`/cal/${code}.ics`);
     expect(l.feed).toBe(feed);
     expect(l.apple).toBe(feed.replace(/^https:/, 'webcal:'));
-    // Google's own "From URL" page: the panel copies the feed link for the user to paste.
-    expect(l.google).toBe('https://calendar.google.com/calendar/u/0/r/settings/addbyurl');
+    // Google's one-click add takes the plain https address; a webcal:// address silently does nothing.
+    expect(new URL(l.google).origin + new URL(l.google).pathname).toBe('https://calendar.google.com/calendar/r');
+    expect(new URL(l.google).searchParams.get('cid')).toBe(feed);
     expect(new URL(l.outlook).searchParams.get('url')).toBe(feed);
     expect(new URL(l.office).searchParams.get('url')).toBe(feed);
   });

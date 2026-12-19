@@ -24,7 +24,7 @@ export function CalendarPanel({ setup, after, onAdded }: Props) {
   const events = useMemo(() => eventLinks(setup, after), [setup, after]);
   const placed = after.occurrences.filter((o) => !o.impossible).length;
   const local = /^(localhost|127\.|\[::1\])/.test(window.location.hostname);
-  const opened = (app: string) => onAdded(`${app} opened in a new tab. Confirm there to add all ${placed} meetings.`);
+  const opened = (app: string) => onAdded(`${app} opened in a new tab. Press Add there to add all ${placed} meetings.`);
 
   return (
     <section id="add-to-calendar" className="card panel calpanel" aria-labelledby="cal-title" tabIndex={-1}>
@@ -43,12 +43,7 @@ export function CalendarPanel({ setup, after, onAdded }: Props) {
               href={links.google}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => {
-                navigator.clipboard?.writeText(links.feed).then(
-                  () => onAdded('Calendar link copied. In Google, paste it into "URL of calendar" and press Add calendar.'),
-                  () => onAdded('Google opened. Copy the calendar link from "Nothing happened? Add it by hand" below and paste it there.'),
-                );
-              }}
+              onClick={() => opened('Google Calendar')}
             >
               <span className="dot g" aria-hidden="true" />Add to Google Calendar
             </a>
@@ -73,8 +68,8 @@ export function CalendarPanel({ setup, after, onAdded }: Props) {
             </button>
           </div>
           <p className="hint small">
-            Google: the button copies the calendar link and opens Google&rsquo;s &ldquo;From URL&rdquo; page; paste it and press
-            Add calendar. Outlook asks you to confirm. The meetings can take a few minutes to appear. Changed the team? Add it again: the new link carries the new schedule.
+            Google and Outlook ask &ldquo;Add calendar?&rdquo;: press Add. Use a computer: phone calendar apps ignore these
+            links. The meetings can take a few minutes to appear. Changed the team? Add it again: the new link carries the new schedule.
             {local && ' Subscribe links only work on the live site, not on this local preview.'}
           </p>
           <details className="cal-help">

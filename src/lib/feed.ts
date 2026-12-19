@@ -45,8 +45,8 @@ export function calendarLinks(origin: string, setup: Setup): CalendarLinks {
   const name = encodeURIComponent('Fair Hour rotation');
   return {
     feed,
-    // The one-click ?cid= link silently does nothing for many accounts; Google's "From URL" page works.
-    google: 'https://calendar.google.com/calendar/u/0/r/settings/addbyurl',
+    // Google's one-click add needs the plain https address: with a webcal:// address it silently does nothing.
+    google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(feed)}`,
     outlook: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(feed)}&name=${name}`,
     office: `https://outlook.office.com/calendar/0/addfromweb?url=${encodeURIComponent(feed)}&name=${name}`,
     apple: webcal,
