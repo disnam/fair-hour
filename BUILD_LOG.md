@@ -23,3 +23,4 @@
 21. First-visit clarity: an intro says what the tool is in one line, three steps, and that the team shown is an example, with a 'Use my own team' button.
 22. Plain wording in the ledger: 'Same time every week → Fair Hour's rotation' switch, share ranges (0–50% → 23–27%) instead of 'pts', labelled bars, 'Make it fair' above the bars on every screen size.
 23. Landing section: plain headline ('Rotate your team's meeting time so nobody always gets the late call'), what it does in one paragraph, two buttons (plan my meeting / see the example), a live week-by-week preview of who joins out of hours, and three proof numbers computed from the example.
+24. 'How it works' in three steps and a 'Why teams use Fair Hour' section (fairness record, limits kept, clock changes handled, ready to send) with who it is for.
