@@ -22,5 +22,6 @@ export function searchCities(query: string, limit = 8): City[] {
     else if (q.length >= 3 && fold(c.tz).includes(q.replace(/\s+/g, '_'))) tzHits.push(c);
     if (starts.length >= limit) break;
   }
-  return [...starts, ...words, ...tzHits].slice(0, limit);
+  // Time-zone names (e.g. "kolkata" for Calcutta-era names) only help when nothing else matched.
+  return (starts.length || words.length ? [...starts, ...words] : tzHits).slice(0, limit);
 }

@@ -249,3 +249,5 @@ footer p { margin: 4px 0; max-width: 70ch; }
 @media (prefers-reduced-motion: reduce) {
   .fill, .fair-line { transition: none; }
 }
+.hint { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
+.panel > p.hint { margin: 0 0 14px; }
