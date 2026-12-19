@@ -13,13 +13,13 @@ function DayTag({ slot }: { slot: LocalSlot }) {
   );
 }
 
-function Slot({ slot, worst }: { slot: LocalSlot; worst: boolean }) {
+function Slot({ slot, worst, showDay = true }: { slot: LocalSlot; worst: boolean; showDay?: boolean }) {
   return (
     <div className={`slot p${slot.pain}${worst ? ' worst' : ''}`}>
       <div className="time">
         {slot.time}
         <span className="abbr">{slot.abbr}</span>
-        <DayTag slot={slot} />
+        {showDay && <DayTag slot={slot} />}
       </div>
       <div className="tag">{slot.label.split(', ').slice(1).join(', ')}</div>
     </div>
@@ -85,7 +85,7 @@ export function Schedule({ setup, plan, fair, viewAs, onEditTeam, message }: Pro
             return (
               <li key={o.index}>
                 <div className="date">{slot.dateLabel}<small>Meeting {o.index + 1} of {total}{o.forcedRepeat ? ' \u00b7 forced' : ''}</small></div>
-                <Slot slot={slot} worst={false} />
+                <Slot slot={slot} worst={false} showDay={false} />
                 <div className="others">{takingIt(o, people, me)}</div>
               </li>
             );

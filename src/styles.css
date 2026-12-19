@@ -257,3 +257,16 @@ footer p { margin: 4px 0; max-width: 70ch; }
   .top .actions { width: 100%; }
   .top .actions .btn { flex: 1 1 0; padding: 10px 10px; font-size: 0.88rem; }
 }
+
+@media (max-width: 600px) {
+  /* Keep "Make it fair" on the first screen of a phone; the bars level out just below it. */
+  .ledger { display: flex; flex-direction: column; }
+  .ledger .cta { order: 1; margin-top: 16px; }
+  .ledger .bars { order: 2; }
+  .ledger .legend { order: 3; }
+  .ledger .gap-stat { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 4px; }
+  .ledger .gap-stat .num { font-size: 1.6rem; }
+}
+@media (max-width: 400px) {
+  .top .actions .btn svg { display: none; }
+}
