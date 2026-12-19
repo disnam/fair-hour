@@ -20,3 +20,4 @@
 18. States and access: specific clash message when limits make a meeting impossible, 'nobody pays' state, calm colour at a fair share, darker hero button for contrast (4.7:1), phone tweaks for the team list and header buttons.
 19. Phone: 'Make it fair' sits on the first screen above the bars, shorter header buttons; no repeated weekday in one person's view.
 20. README (use, scoring, stack, deploy); final run: 29 tests pass, production build passes, flows re-checked against the production build in headless Chromium at 1280 px and 360 px.
+21. First-visit clarity: an intro says what the tool is in one line, three steps, and that the team shown is an example, with a 'Use my own team' button.

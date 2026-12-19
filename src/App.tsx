@@ -5,6 +5,7 @@ import { ViewAs } from './components/ViewAs';
 import { TeamEditor } from './components/TeamEditor';
 import { MeetingEditor } from './components/MeetingEditor';
 import { ShareBar } from './components/ShareBar';
+import { Intro } from './components/Intro';
 import { decodeSetup, encodeSetup, readHash, SHARE_KEY } from './lib/share';
 import { sampleSetup } from './lib/sample';
 import { solveFixed, solveRotation } from './lib/solver';
@@ -29,6 +30,7 @@ export default function App() {
   const [linkError, setLinkError] = useState<string | null>(first.current.error);
   const teamRef = useRef<HTMLDivElement>(null);
 
+  const isSample = useMemo(() => encodeSetup(setup) === encodeSetup(sampleSetup(setup.meeting.startDate)), [setup]);
   const before = useMemo(() => solveFixed(setup), [setup]);
   const after = useMemo(() => solveRotation(setup), [setup]);
 
@@ -49,7 +51,7 @@ export default function App() {
 
   return (
     <>
-      <a className="skip" href="#main">Skip to the ledger</a>
+      <a className="skip" href="#main">Skip to the content</a>
       <header className="top">
         <div className="wrap">
           <div className="brand">
@@ -62,7 +64,7 @@ export default function App() {
             </svg>
             <div>
               <h1>Fair Hour</h1>
-              <p>One recurring meeting, every time zone, the bad hours shared out evenly.</p>
+              <p>Fair meeting times for teams across time zones</p>
             </div>
           </div>
           <ShareBar setup={setup} after={after} onFair={() => setFair(true)} />
@@ -76,6 +78,7 @@ export default function App() {
             <button type="button" className="btn small" onClick={() => setLinkError(null)}>OK, use the sample</button>
           </div>
         )}
+        <Intro setup={setup} isSample={isSample} onTryOwn={goToTeam} />
         <Ledger
           setup={setup}
           before={before}
@@ -90,8 +93,8 @@ export default function App() {
           message={after.impossible || fair ? after.message : before.message}
         />
         <div className="section-head" ref={teamRef} tabIndex={-1}>
-          <h2>Set up your team</h2>
-          <p>Changes update the ledger and schedule straight away.</p>
+          <h2>Try it with your own team</h2>
+          <p>Replace the example people with your teammates. Everything above updates straight away.</p>
         </div>
         <div className="grid2">
           <TeamEditor

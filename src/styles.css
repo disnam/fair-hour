@@ -258,15 +258,49 @@ footer p { margin: 4px 0; max-width: 70ch; }
   .top .actions .btn { flex: 1 1 0; padding: 10px 10px; font-size: 0.88rem; }
 }
 
+/* Keep "Make it fair" on the first screen; the bars level out just below it. */
+.ledger { display: flex; flex-direction: column; }
+.ledger .cta { order: 1; margin-top: 16px; }
+.ledger .bars-title { order: 2; }
+.ledger .bars { order: 3; }
+.ledger .legend { order: 4; }
 @media (max-width: 600px) {
-  /* Keep "Make it fair" on the first screen of a phone; the bars level out just below it. */
-  .ledger { display: flex; flex-direction: column; }
-  .ledger .cta { order: 1; margin-top: 16px; }
-  .ledger .bars { order: 2; }
-  .ledger .legend { order: 3; }
   .ledger .gap-stat { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 4px; }
   .ledger .gap-stat .num { font-size: 1.6rem; }
 }
 @media (max-width: 400px) {
   .top .actions .btn svg { display: none; }
 }
+
+/* Intro: what the tool is, before anything else */
+.intro { margin: 10px 0 18px; }
+.intro h2 { margin: 0; font-size: clamp(1.6rem, 4.2vw, 2.3rem); line-height: 1.15; letter-spacing: -0.02em; }
+.intro .lead { margin: 10px 0 0; font-size: 1.08rem; color: #4a4038; max-width: 62ch; }
+.steps { list-style: none; padding: 0; margin: 16px 0 0; display: flex; gap: 10px 22px; flex-wrap: wrap; }
+.steps li { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.95rem; }
+.steps .n { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-grid; place-items: center; font-size: 0.85rem; flex: none; }
+.example { margin-top: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 14px; background: var(--meh-soft); border-radius: var(--radius-sm); }
+.example p { margin: 0; flex: 1 1 280px; }
+
+/* Before / after stepper inside the ledger */
+.stepper { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 0 14px; }
+.stepper button { border: 1.5px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; min-height: 36px; }
+.stepper button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.stepper button:disabled { cursor: not-allowed; opacity: 0.55; }
+.stepper .arrow { color: var(--muted); }
+.bars-title { margin: 22px 0 0; font-weight: 700; font-size: 0.92rem; color: var(--muted); }
+.bars-title + .bars { margin-top: 12px; }
+.range { white-space: nowrap; }
+@media (max-width: 600px) {
+  .intro .lead { font-size: 1rem; margin-top: 8px; }
+  .steps { gap: 6px; margin-top: 12px; }
+  .steps li { font-size: 0.9rem; }
+  .example { margin-top: 12px; padding: 10px 12px; font-size: 0.95rem; }
+  .stepper { display: grid; grid-template-columns: 1fr 1fr; }
+  .stepper .arrow { display: none; }
+  .stepper button { padding: 6px 8px; font-size: 0.82rem; }
+  .ledger .gap-stat .was { display: none; }
+}
+@media (max-width: 600px) { .stepper .wide { display: none; } }
+.stepper .narrow { display: none; }
+@media (max-width: 600px) { .stepper .narrow { display: inline; } }
