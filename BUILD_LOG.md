@@ -25,3 +25,4 @@
 23. Landing section: plain headline ('Rotate your team's meeting time so nobody always gets the late call'), what it does in one paragraph, two buttons (plan my meeting / see the example), a live week-by-week preview of who joins out of hours, and three proof numbers computed from the example.
 24. 'How it works' in three steps and a 'Why teams use Fair Hour' section (fairness record, limits kept, clock changes handled, ready to send) with who it is for.
 25. Tests first for one-click calendar subscribe: the feed matches the downloaded file, damaged links get a plain 400, Google/Outlook/Apple links point at the feed, the Netlify function serves it.
+26. Netlify function serving /cal/<share code>.ics as a subscribable calendar (nothing stored; the link is the schedule), with a rewrite in netlify.toml; bundled with esbuild and run in Node to confirm both URL forms.

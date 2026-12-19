@@ -5,6 +5,17 @@
 [build.environment]
   NODE_VERSION = "22"
 
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Calendar feed for one-click subscribe (Google, Outlook, Apple). Must come before the app fallback.
+[[redirects]]
+  from = "/cal/*"
+  to = "/.netlify/functions/calendar?code=:splat"
+  status = 200
+  force = true
+
 # Single-page app: every path serves index.html (the setup lives in the URL hash).
 [[redirects]]
   from = "/*"
