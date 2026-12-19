@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { slotBreaks, slotPains } from './pain';
+import { slotBreaks, slotPains, wallClockToMs } from './pain';
 import { formatClock } from './format';
 import type { Meeting, Minutes, Occurrence, Pain, Person, Plan, Setup } from './types';
 
@@ -22,29 +22,25 @@ export function occurrenceDates(meeting: Meeting): string[] {
 
 /** The instant for a local wall-clock time on a date, or null if that time does not exist (clocks jump). */
 export function instantAt(date: string, minutes: Minutes, tz: string): DateTime | null {
-  const [y, mo, da] = date.split('-').map(Number);
-  const h = Math.floor(minutes / 60);
-  const mi = minutes % 60;
-  const d = DateTime.fromObject({ year: y, month: mo, day: da, hour: h, minute: mi }, { zone: tz });
-  if (!d.isValid || d.hour !== h || d.minute !== mi || d.day !== da) return null;
-  return d.toUTC();
+  const ms = wallClockToMs(date, minutes, tz);
+  return ms == null ? null : DateTime.fromMillis(ms, { zone: 'utc' });
 }
 
-type Candidate = { local: Minutes; start: DateTime; pains: Pain[]; breaks: number[] };
+type Candidate = { local: Minutes; ms: number; pains: Pain[]; breaks: number[] };
 
 function candidates(date: string, setup: Setup, tz: string): Candidate[] {
   const out: Candidate[] = [];
   const seen = new Set<number>();
   for (let i = 0; i < SLOTS_PER_DAY; i++) {
     const local = i * 30;
-    const start = instantAt(date, local, tz);
-    if (!start || seen.has(start.toMillis())) continue;
-    seen.add(start.toMillis());
+    const ms = wallClockToMs(date, local, tz);
+    if (ms == null || seen.has(ms)) continue;
+    seen.add(ms);
     out.push({
       local,
-      start,
-      pains: slotPains(start, setup.meeting.length, setup.people),
-      breaks: slotBreaks(start, setup.meeting.length, setup.people),
+      ms,
+      pains: slotPains(ms, setup.meeting.length, setup.people),
+      breaks: slotBreaks(ms, setup.meeting.length, setup.people),
     });
   }
   return out;
@@ -161,10 +157,11 @@ export function solveRotation(setup: Setup): Plan {
     best.c.pains.forEach((p, i) => (totals[i] += p));
     prevWorst = best.worst;
     prevSleep = best.c.pains.flatMap((p, i) => (p === 3 ? [i] : []));
+    const start = DateTime.fromMillis(best.c.ms, { zone: 'utc' });
     occurrences.push({
       index, date,
-      startUtc: best.c.start.toISO()!,
-      endUtc: best.c.start.plus({ minutes: meeting.length }).toISO()!,
+      startUtc: start.toISO()!,
+      endUtc: start.plus({ minutes: meeting.length }).toISO()!,
       pains: best.c.pains, worst: best.worst,
       impossible: false, forcedRepeat: !fresh.length && sleepsAgain(best.c), reason: null,
     });
@@ -186,14 +183,15 @@ export function solveFixed(setup: Setup): Plan {
 
   for (let i = 0; i < SLOTS_PER_DAY; i++) {
     const local = i * 30;
-    const starts = dates.map((d) => instantAt(d, local, tz));
-    if (starts.some((s) => !s)) continue;
+    const starts = dates.map((d) => wallClockToMs(d, local, tz));
+    if (starts.some((s) => s == null)) continue;
     let feasible = true;
     const occ: Occurrence[] = [];
     const totals = new Array(n).fill(0);
-    for (const [index, s] of (starts as DateTime[]).entries()) {
-      if (slotBreaks(s, meeting.length, people).length) { feasible = false; break; }
-      const pains = slotPains(s, meeting.length, people);
+    for (const [index, ms] of (starts as number[]).entries()) {
+      if (slotBreaks(ms, meeting.length, people).length) { feasible = false; break; }
+      const pains = slotPains(ms, meeting.length, people);
+      const s = DateTime.fromMillis(ms, { zone: 'utc' });
       pains.forEach((p, k) => (totals[k] += p));
       occ.push({
         index, date: dates[index], startUtc: s.toISO()!, endUtc: s.plus({ minutes: meeting.length }).toISO()!,
