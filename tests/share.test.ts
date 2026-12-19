@@ -90,6 +90,20 @@ describe('short links (calendar apps reject long ones)', () => {
   it('rejects a damaged short link', () => {
     const code = encodeSetup(sampleSetup('2027-01-04'));
     expect(decodeSetup(code.slice(0, 12)).ok).toBe(false);
-    expect(decodeSetup('2' + code.slice(5)).ok).toBe(false);
+    expect(decodeSetup(code[0] + code.slice(5)).ok).toBe(false);
+  });
+
+  it('uses only letters and digits, because Google Calendar rejects feed links with - or _', () => {
+    const fallback = sampleSetup('2027-01-04');
+    fallback.people[1] = { ...fallback.people[1], city: 'Atlantis', country: 'Nowhere' };
+    for (const s of [sampleSetup('2027-01-04'), twelve(), fallback]) {
+      expect(encodeSetup(s)).toMatch(/^[A-Za-z0-9]+$/);
+    }
+  });
+
+  it('short links made before the letters-and-digits change still open', () => {
+    const r = decodeSetup('2CggJ8QAFAJUkSP__BE1heWEAEiRI__8DVG9tAAYkSP__BkF5ZXNoYQAjJEj__wRMaWFtACokSP__BU5nb3ppFw');
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.setup.people.map((p) => p.name)).toEqual(['Maya', 'Tom', 'Ayesha', 'Liam', 'Ngozi']);
   });
 });
